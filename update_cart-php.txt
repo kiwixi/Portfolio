@@ -1,0 +1,19 @@
+<?php
+session_start();
+
+// Ensure the cart array exists
+if (!isset($_SESSION['cart'])) {
+    $_SESSION['cart'] = [];
+}
+
+// Get raw JSON data from the client
+$data = json_decode(file_get_contents("php://input"), true);
+
+// Overwrite session cart with new cart data
+if (isset($data['cart'])) {
+    $_SESSION['cart'] = $data['cart'];
+    echo json_encode(['status' => 'success']);
+} else {
+    echo json_encode(['status' => 'error', 'message' => 'No cart data received']);
+}
+?>

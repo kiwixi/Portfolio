@@ -1,0 +1,146 @@
+<?php
+// Include database connection
+$pdo = include('db_connection.php');
+
+// Get active type for filtering
+$activeType = $_GET['type'] ?? 'all';
+
+// Prepare and run main Pokémon query
+if ($activeType !== 'all') {
+    $sql = "SELECT * FROM Pokemon WHERE Type1 = ? OR Type2 = ?";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$activeType, $activeType]);
+    $pokemonList = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} else {
+    $stmt = $pdo->query("SELECT * FROM Pokemon");
+    $pokemonList = $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+// Get all unique types for filter buttons
+$typesSql = "
+    SELECT DISTINCT Type1 AS type FROM Pokemon WHERE Type1 IS NOT NULL
+    UNION
+    SELECT DISTINCT Type2 AS type FROM Pokemon WHERE Type2 IS NOT NULL
+    ORDER BY type
+";
+$typesResult = $pdo->query($typesSql);
+$types = [];
+
+while ($row = $typesResult->fetch(PDO::FETCH_ASSOC)) {
+    if (!empty($row['type'])) {
+        $types[] = $row['type'];
+    }
+}
+?>
+
+<!-- Type filters -->
+<div class="type-filters">
+    <button class="type-button all <?= $activeType === 'all' ? 'active' : '' ?>" data-type="all">All Types</button>
+    <?php foreach ($types as $type): ?>
+        <button class="type-button <?= strtolower($type) ?> <?= $activeType === $type ? 'active' : '' ?>"
+                data-type="<?= htmlspecialchars($type) ?>">
+            <?= htmlspecialchars($type) ?>
+        </button>
+    <?php endforeach; ?>
+</div>
+
+<!-- Pokémon Cards Display -->
+<div class="pokemon-grid">
+    <?php if (count($pokemonList) > 0): ?>
+        <?php foreach ($pokemonList as $pokemon): ?>
+            <div class="pokemon-card"
+                 data-id="<?= $pokemon['PokemonID'] ?>"
+                 data-type1="<?= htmlspecialchars($pokemon['Type1']) ?>"
+                 data-type2="<?= htmlspecialchars($pokemon['Type2'] ?? '') ?>">
+
+                <div class="pokemon-image">
+                    <?php
+                    $imagePath = !empty($pokemon['Photo'])
+                        ? basename($pokemon['Photo'])
+                        : 'default-pokemon.png';
+                    ?>
+                    <img src="images/Database project images/<?= htmlspecialchars($imagePath) ?>"
+                         alt="<?= htmlspecialchars($pokemon['Name']) ?>">
+                </div>
+
+                <div class="pokemon-info">
+                    <h3><?= htmlspecialchars($pokemon['Name']) ?>
+                        <span class="quantity-badge"><?= $pokemon['AvailableQuantity'] ?> left</span>
+                    </h3>
+
+                    <div class="pokemon-types">
+                        <span class="type <?= strtolower($pokemon['Type1']) ?>">
+                            <?= htmlspecialchars($pokemon['Type1']) ?>
+                        </span>
+                        <?php if (!empty($pokemon['Type2'])): ?>
+                            <span class="type <?= strtolower($pokemon['Type2']) ?>">
+                                <?= htmlspecialchars($pokemon['Type2']) ?>
+                            </span>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="pokemon-details">
+                        <p>Region: <?= htmlspecialchars($pokemon['Region']) ?></p>
+                        <p>Final Evolution: <?= htmlspecialchars($pokemon['FinalEvolutions'] ?? 'None') ?></p>
+                        <p class="adoption-fee">Adoption Fee: $<?= number_format($pokemon['AdoptionFee'], 2) ?></p>
+                    </div>
+<?php if (isset($pokemon['Name'], $pokemon['AdoptionFee'])): ?>
+    <button class="adopt-button" 
+        data-id="<?= htmlspecialchars($pokemon['PokemonID']) ?>" 
+        data-name="<?= htmlspecialchars($pokemon['Name']) ?>" 
+        data-price="<?= htmlspecialchars($pokemon['AdoptionFee']) ?>">
+      Adopt Me
+    </button>
+<?php endif; ?>
+
+              
+                </div>
+            </div>
+        <?php endforeach; ?>
+    <?php else: ?>
+        <div class="no-results">
+            <p>No Pokémon found. Please try a different search or filter.</p>
+        </div>
+    <?php endif; ?>
+</div>
+
+<!-- JavaScript for Type Filtering & Search -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const typeButtons = document.querySelectorAll('.type-button');
+    const pokemonCards = document.querySelectorAll('.pokemon-card');
+
+    typeButtons.forEach(button => {
+        button.addEventListener('click', function () {
+            const type = this.getAttribute('data-type');
+            const url = new URL(window.location);
+            url.searchParams.set('type', type);
+            window.history.pushState({}, '', url);
+
+            typeButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+
+            pokemonCards.forEach(card => {
+                const type1 = card.getAttribute('data-type1');
+                const type2 = card.getAttribute('data-type2');
+                if (type === 'all' || type1 === type || type2 === type) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    });
+
+    const searchInput = document.getElementById('searchPokemon');
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            const searchTerm = this.value.toLowerCase();
+            pokemonCards.forEach(card => {
+                const name = card.querySelector('h3').textContent.toLowerCase();
+                card.style.display = name.includes(searchTerm) ? 'block' : 'none';
+            });
+        });
+    }
+});
+</script>

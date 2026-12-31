@@ -1,0 +1,45 @@
+</main>
+    <footer>
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>About Us</h3>
+                <p>The Pokemon Adoption Center is dedicated to finding loving homes for Pokemon in need. Our mission is to connect trainers with their perfect Pokemon companions.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="index.php">Home</a></li>
+                    <li><a href="browse.php">Browse Pokemon</a></li>
+                    <li><a href="about.php">About Us</a></li>
+                    <li><a href="faq.php">FAQ</a></li>
+                    <li><a href="contact.php">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <p><i class="fas fa-map-marker-alt"></i> 123 Pokemon Ave, Kanto Region</p>
+                <p><i class="fas fa-phone"></i> (555) 123-4567</p>
+                <p><i class="fas fa-envelope"></i> info@pokeadopt.com</p>
+            </div>
+            <div class="footer-section">
+                <h3>Follow Us</h3>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; <?php echo date('Y'); ?> Pokemon Adoption Center. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Include Login Functionality -->
+    <?php include_once('login.php'); ?>
+
+    <!-- Include Cart Functionality -->
+    <?php include_once('cart.php'); ?>
+
+</body>
+</html>

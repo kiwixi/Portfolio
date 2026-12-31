@@ -1,0 +1,434 @@
+<?php
+// Include session manager
+require_once('session_manager.php');
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQs - PokéAdopt</title>
+    <link rel="stylesheet" href="pokemon-adoption-center-css.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .faq-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .faq-section {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .faq-categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .category-button {
+            background-color: #f0f0f0;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .category-button:hover,
+        .category-button.active {
+            background-color: var(--primary-color);
+            color: var(--secondary-color);
+        }
+
+        .accordion {
+            border: 1px solid #eee;
+            border-radius: var(--border-radius);
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            background-color: #f9f9f9;
+            padding: 15px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .accordion-header:hover {
+            background-color: #f0f0f0;
+        }
+
+        .accordion-icon {
+            transition: transform 0.3s ease;
+        }
+
+        .active .accordion-icon {
+            transform: rotate(180deg);
+        }
+
+        .accordion-content {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+
+        .accordion-content-inner {
+            padding: 20px;
+        }
+
+        .active + .accordion-content {
+            max-height: 500px;
+            padding: 0;
+        }
+
+        .still-have-questions {
+            background-color: #f9f7e8;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .contact-button {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: var(--secondary-color);
+            text-decoration: none;
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: var(--transition);
+        }
+
+        .contact-button:hover {
+            background-color: #e6b800;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="pokemon-adoption-center">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-search-container">
+                <div class="logo">
+                    <h1>Poké<span>Adopt</span></h1>
+                    <p>Find your perfect Pokemon companion</p>
+                </div>
+
+                <div class="search-bar">
+                    <input type="text" placeholder="Search for Pokemon...">
+                    <button class="search-button"><i class="fas fa-search"></i></button>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <a href="login.php" class="login-icon">
+                    <?php if(isset($_SESSION['user_id'])): ?>
+                        <i class="fas fa-user-check"></i>
+                    <?php else: ?>
+                        <i class="fas fa-user"></i>
+                    <?php endif; ?>
+                </a>
+                <a href="cart.php" class="cart-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <?php if(isset($_SESSION['cart']) && count($_SESSION['cart']) > 0): ?>
+                        <span class="cart-badge"><?= count($_SESSION['cart']) ?></span>
+                    <?php endif; ?>
+                </a>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="main-nav">
+            <ul>
+                <li><a href="index.php">Home</a></li>
+                <li><a href="pokemon.php">Browse Pokemon</a></li>
+                <li><a href="about.php">About Us</a></li>
+                <li><a href="faq.php" class="active">FAQs</a></li>
+                <li><a href="contact.php">Contact</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="faq-container">
+                <h1 class="section-title">Frequently Asked Questions</h1>
+
+                <div class="faq-section">
+                    <div class="faq-categories">
+                        <button class="category-button active" data-category="all">All Questions</button>
+                        <button class="category-button" data-category="adoption">Adoption Process</button>
+                        <button class="category-button" data-category="shipping">Shipping & Delivery</button>
+                        <button class="category-button" data-category="pokemon">Pokemon Care</button>
+                        <button class="category-button" data-category="returns">Returns & Policies</button>
+                    </div>
+
+                    <div class="accordion-container">
+                        <!-- Adoption Process -->
+                        <div class="accordion" data-category="adoption">
+                            <div class="accordion-header">
+                                <span>Are the pokemon ethically sourced?</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-content-inner">
+                                    <p>We take pride in ensuring our breeders are reputable and trustworthy and ensuring nothing but the highest quality breeding facilities.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion" data-category="adoption">
+                            <div class="accordion-header">
+                                <span>Do I need a trainer license to adopt?</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-content-inner">
+                                    <p>No, you don't need a formal trainer license for most of our Pokémon. We believe everyone deserves the joy of having a Pokémon companion. However, for certain rare or powerful species, we do require proof of previous Pokémon handling experience or a basic trainer certification.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Shipping & Delivery -->
+                        <div class="accordion" data-category="shipping">
+                            <div class="accordion-header">
+                                <span>How does the delivery process work?</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-content-inner">
+                                    <p>We take special care to ensure our pokemon are incredibly relaxed and ready for the trip, additionally we ensure the pokeballs are packaged with plenty of insulation to prevent any damages.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion" data-category="shipping">
+                            <div class="accordion-header">
+                                <span>What kind of pokeballs do the pokemon come in?</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-content-inner">
+                                    <p>Currently the pokemon only come in basic pokeballs, however we intend to eventually expand to allowing customers to choose which pokeball the pokemon come in (for a small extra fee of course).</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion" data-category="shipping">
+                            <div class="accordion-header">
+                                <span>How long does shipping take?</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-content-inner">
+                                    <p>Our standard shipping typically takes 3-5 business days within the same region. For cross-region shipping, it may take 7-10 business days. We also offer premium express shipping through our partner Flying-type Pokémon couriers, which can deliver your Pokémon within 24-48 hours for an additional fee.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pokemon Care -->
+                        <div class="accordion" data-category="pokemon">
+                            <div class="accordion-header">
+                                <span>Do these pokemon have their hidden abilities or any egg moves?</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-content-inner">
+                                    <p>Our pokemon will always have one of their regular abilities and no special moves.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion" data-category="pokemon">
+                            <div class="accordion-header">
+                                <span>Will the pokemon I adopt have obedience issues?</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-content-inner">
+                                    <p>Our pokemon have been socialized from birth so they should obey you regardless of how many gym badges you have.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion" data-category="pokemon">
+                            <div class="accordion-header">
+                                <span>What kind of care do the Pokemon need after adoption?</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-content-inner">
+                                    <p>Each Pokémon species has unique care requirements, which we detail in the care guide that comes with your adoption. Generally, all Pokémon need regular exercise, species-appropriate nutrition, social interaction, and occasional visits to a Pokémon Center for health check-ups. We also offer 24/7 support through our PokéCare hotline for any questions about your new companion.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Returns & Policies -->
+                        <div class="accordion" data-category="returns">
+                            <div class="accordion-header">
+                                <span>What happens if my pokemon's pokeball arrives damaged?</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-content-inner">
+                                    <p>We allow you to report any damages within 24 hours for a full refund and free worldwide shipping for the return.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion" data-category="returns">
+                            <div class="accordion-header">
+                                <span>Can I return a Pokemon if we're not a good match?</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-content-inner">
+                                    <p>We understand that sometimes a trainer and Pokémon might not be compatible despite our best matching efforts. We offer a 14-day adjustment period during which you can return your Pokémon. We prioritize the wellbeing of all our Pokémon, so returns are processed with a brief evaluation to ensure the Pokémon has been properly cared for. Refunds are issued as store credit that can be used toward another adoption.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="still-have-questions">
+                        <h3>Still Have Questions?</h3>
+                        <p>Our team of Pokemon experts is ready to help you with any questions you might have about adoption or Pokemon care.</p>
+                        <a href="contact.php" class="contact-button">Contact Us</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>PokéAdopt</h3>
+                    <p>Finding perfect homes for Pokémon since 2023</p>
+                </div>
+
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.php">Home</a></li>
+                        <li><a href="pokemon.php">Browse Pokemon</a></li>
+                        <li><a href="about.php">About Us</a></li>
+                        <li><a href="faq.php">FAQs</a></li>
+                        <li><a href="contact.php">Contact</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>Connect With Us</h3>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025 PokéAdopt. All rights reserved.</p>
+                <p class="disclaimer">Not affiliated with Nintendo, Game Freak, or The Pokémon Company.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Disclaimer popup -->
+    <div id="disclaimer-popup" class="popup">
+        <div class="popup-content">
+            <span class="close-popup">&times;</span>
+            <h2>Disclaimer</h2>
+            <p>PokéAdopt is a fictional website created for educational purposes. We are not associated with Game Freak, Nintendo, or The Pokémon Company in any way.</p>
+            <p>Pokémon and all related characters are trademarks of Nintendo.</p>
+            <button id="accept-disclaimer">I Understand</button>
+        </div>
+    </div>
+
+    <script>
+        // Accordion functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Disclaimer popup
+            let popup = document.getElementById('disclaimer-popup');
+            let closeBtn = document.querySelector('.close-popup');
+            let acceptBtn = document.getElementById('accept-disclaimer');
+
+            // Check if disclaimer has been accepted before
+            if (!localStorage.getItem('disclaimerAccepted')) {
+                popup.style.display = 'flex';
+            }
+
+            closeBtn.onclick = function() {
+                popup.style.display = 'none';
+                localStorage.setItem('disclaimerAccepted', 'true');
+            }
+
+            acceptBtn.onclick = function() {
+                popup.style.display = 'none';
+                localStorage.setItem('disclaimerAccepted', 'true');
+            }
+
+            // Click outside to close
+            window.onclick = function(event) {
+                if (event.target == popup) {
+                    popup.style.display = 'none';
+                    localStorage.setItem('disclaimerAccepted', 'true');
+                }
+            }
+
+            // Accordion functionality
+            const accordionHeaders = document.querySelectorAll('.accordion-header');
+
+            accordionHeaders.forEach(header => {
+                header.addEventListener('click', function() {
+                    this.classList.toggle('active');
+                });
+            });
+
+            // Category filtering
+            const categoryButtons = document.querySelectorAll('.category-button');
+            const accordions = document.querySelectorAll('.accordion');
+
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+
+                    // Update active button
+                    categoryButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // Filter accordions
+                    if (category === 'all') {
+                        accordions.forEach(acc => acc.style.display = 'block');
+                    } else {
+                        accordions.forEach(acc => {
+                            if (acc.getAttribute('data-category') === category) {
+                                acc.style.display = 'block';
+                            } else {
+                                acc.style.display = 'none';
+                            }
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<?php
+session_start();
+
+// Clear all session variables
+$_SESSION = [];
+
+// Destroy the session
+session_destroy();
+
+// Prevent back button access to cached pages
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Expires: Sat, 26 Jul 1997 05:00:00 GMT");
+header("Location: index.php"); // Or change to login.php if you prefer
+exit;
+?>
+adixon1685@Kiki:/var/www/pokemon-adoption$ cat register.php
+<?php
+require_once 'db.php'; // Ensure this file connects using PDO
+
+session_start();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username = trim($_POST['username'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
+
+    // Basic validation
+    if (empty($username) || empty($email) || empty($password)) {
+        die("Please fill out all fields.");
+    }
+
+    // Hash the password
+    $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+
+    try {
+        $stmt = $pdo->prepare("INSERT INTO users (username, email, password) VALUES (?, ?, ?)");
+        $stmt->execute([$username, $email, $hashedPassword]);
+
+        $_SESSION['user_id'] = $pdo->lastInsertId();
+        $_SESSION['user_name'] = $username;
+        header("Location: index.php");
+        exit;
+    } catch (PDOException $e) {
+        if ($e->getCode() == 23000) {
+            echo "Username or email already taken.";
+        } else {
+            echo "Registration error: " . $e->getMessage();
+        }
+    }
+}
+?>

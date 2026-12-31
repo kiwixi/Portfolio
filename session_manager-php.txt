@@ -1,0 +1,21 @@
+<?php
+// Start session only if not already started
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Check if the user is logged in
+function isLoggedIn(): bool {
+    return isset($_SESSION['user_id']);
+}
+
+// Get the current user ID or null if not set
+function getCurrentUserID(): ?int {
+    return $_SESSION['user_id'] ?? null;
+}
+
+// Get the current user name or null if not set
+function getCurrentUserName(): ?string {
+    return $_SESSION['user_name'] ?? null;
+}
+?>

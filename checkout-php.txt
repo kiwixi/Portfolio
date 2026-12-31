@@ -1,0 +1,133 @@
+
+<?php
+session_start();
+
+// Sample cart session if empty (for testing purposes, can be removed in production)
+if (!isset($_SESSION['cart'])) {
+    $_SESSION['cart'] = [];
+}
+
+// Calculate total
+$total = 0;
+foreach ($_SESSION['cart'] as $item) {
+    $total += $item['price'] * $item['quantity'];
+}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Checkout</title>
+  <link rel="stylesheet" href="pokemon-adoption-center-css.css">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #2b2b60, #482b7c);
+      color: #ffe066;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 11px;
+      padding: 2rem;
+    }
+
+    .checkout-container {
+      max-width: 600px;
+      margin: auto;
+      background: #1e1e2f;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+    }
+
+    .checkout-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      border-radius: 10px;
+      background-color: #2f2f4f;
+      padding: 1rem;
+    }
+
+    .checkout-item img {
+      height: 80px;
+      width: 80px;
+      object-fit: contain;
+      margin-right: 1.5rem;
+      border-radius: 12px;
+      background: white;
+      padding: 6px;
+    }
+
+    .checkout-item h3 {
+      font-size: 16px;
+      color: #fff;
+      margin: 0;
+    }
+
+    .checkout-item p {
+      margin: 0.25rem 0 0;
+      color: #eee;
+    }
+
+    .checkout-total {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 2rem;
+      color: #ffe066;
+    }
+
+    .checkout-actions {
+      margin-top: 1.5rem;
+      display: flex;
+      gap: 1rem;
+    }
+
+    .checkout-button, .back-button {
+      padding: 10px 25px;
+      background: linear-gradient(to right, #ff6ec4, #7873f5);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .back-button {
+      background: #444;
+    }
+  </style>
+</head>
+<body>
+  <div class="checkout-container">
+    <h1>Your Cart</h1>
+
+    <?php if (empty($_SESSION['cart'])): ?>
+      <p>Your cart is empty.</p>
+    <?php else: ?>
+      <?php foreach ($_SESSION['cart'] as $item): ?>
+        <div class="checkout-item">
+          <img src="images/<?php echo htmlspecialchars($item['image']); ?>" alt="<?php echo htmlspecialchars($item['name']); ?>">
+          <div>
+            <h3><?php echo htmlspecialchars($item['name']); ?> × <?php echo $item['quantity']; ?></h3>
+            <p>$<?php echo number_format($item['price'] * $item['quantity'], 2); ?></p>
+          </div>
+        </div>
+      <?php endforeach; ?>
+
+      <div class="checkout-total">
+        Total: $<?php echo number_format($total, 2); ?>
+      </div>
+
+      <div class="checkout-actions">
+        <form method="POST" action="confirm_adoption.php">
+          <button class="checkout-button">Confirm Adoption</button>
+        </form>
+        <form method="GET" action="index.php">
+          <button class="back-button">Go Back</button>
+        </form>
+      </div>
+    <?php endif; ?>
+  </div>
+</body>
+</html>
