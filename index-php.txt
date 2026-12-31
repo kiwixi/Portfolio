@@ -1,0 +1,427 @@
+<?php
+require_once 'session_manager.php';
+$pdo = include('db_connection.php');
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pokemon Adoption Center</title>
+  <link rel="stylesheet" href="pokemon-adoption-center-css.css">
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 11px;
+    }
+
+    .logo.cool-font {
+      font-size: 1rem;
+      color: #ffe066;
+    }
+
+    .logo-img {
+      height: 40px;
+      vertical-align: middle;
+      margin-right: 10px;
+    }
+
+    .popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: rgba(255, 255, 255, 0.95);
+      padding: 2rem;
+      border-radius: 1rem;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+      transition: transform 0.3s ease-in-out;
+      color: #000;
+    }
+
+    .popup.show {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .popup .close-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: #333;
+    }
+
+    .popup input,
+    .popup button {
+      display: block;
+      width: 100%;
+      margin: 0.5rem 0;
+      padding: 0.5rem;
+    }
+
+    .popup.hidden {
+      display: none;
+    }
+
+    .cart-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 300px;
+      height: 100%;
+      background-color: #1e1e1e;
+      color: #fff;
+      padding: 1rem;
+      box-shadow: -2px 0 5px rgba(0, 0, 0, 0.5);
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      z-index: 9999;
+    }
+
+    .cart-panel.show {
+      transform: translateX(0);
+    }
+
+    .cart-panel .close-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      cursor: pointer;
+    }
+
+    .navbar-right {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .navbar-right .fa-user {
+      color: #fff;
+      background-color: #444;
+      padding: 8px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      filter: drop-shadow(0 0 4px #000);
+    }
+
+    .cart-badge {
+      background: red;
+      color: white;
+      font-size: 1rem;
+      border-radius: 50%;
+      padding: 2px 6px;
+      position: absolute;
+      top: -8px;
+      right: -8px;
+    }
+<?php if (isset($_SESSION['login_error'])): ?>
+  <p style="color: red; font-size: 0.9rem; margin-top: 10px;">
+    <?= $_SESSION['login_error']; unset($_SESSION['login_error']); ?>
+  </p>
+<?php endif; ?>
+
+
+
+    .highlight {
+      color: #ff6ec7;
+    }
+
+    .bright-text {
+      color: #ffe066;
+    }
+
+    .cool-font {
+      font-family: 'Press Start 2P', cursive;
+      font-weight: bold;
+    }
+
+    .hero-title, .hero-subtitle, .popup-title {
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .breadcrumb a::before {
+      font-family: 'Font Awesome 5 Free';
+      margin-right: 5px;
+      font-weight: 900;
+    }
+
+    .breadcrumb a:first-child::before {
+      content: '\f1b0';
+    }
+
+    .breadcrumb a:nth-child(2)::before {
+      content: '\f187';
+    }
+
+    footer {
+      background-color: #2c003e;
+      color: #ffccff;
+      text-align: center;
+      padding: 1rem 0;
+      font-size: 0.9rem;
+      margin-top: 3rem;
+    }
+
+    footer a {
+      color: #ffccff;
+      margin: 0 10px;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="navbar gradient-bg">
+  <div class="navbar-left">
+    <h1 class="logo bright-text cool-font">Pokemon <span class="highlight">Adoption</span></h1>
+  </div>
+  <div class="navbar-center">
+    <input type="text" class="search-bar" id="searchPokemon" placeholder="Search Pokemon...">
+  </div>
+  <div class="navbar-right adjusted-icons">
+    <i class="fas fa-user nav-icon" onclick="toggleLoginPopup()" title="Login"></i>
+    <div class="nav-icon" onclick="toggleCartPanel()" title="Cart">
+      <i class="fas fa-shopping-cart"></i>
+      <span class="cart-badge">0</span>
+    </div>
+  </div>
+</header>
+
+<nav class="breadcrumb">
+  <a href="#" onclick="showTab('adoption')">Adoption Center</a> &gt;
+  <a href="#" onclick="showTab('inventory')">Inventory</a>
+</nav>
+
+<main class="main-content gradient-box">
+  <section class="hero-section">
+    <h2 class="hero-title bright-text cool-font">Find Your Perfect Pokemon Companion</h2>
+    <p class="hero-subtitle bright-text cool-font">Browse our collection of lovable Pokemon looking for a forever home</p>
+    <a class="hero-button" onclick="showTab('adoption')">
+      <i class="fas fa-search"></i> Find a Pokemon
+    </a>
+  </section>
+
+  <section id="adoption" class="tab-content active">
+    <?php include('pokemon_display.php'); ?>
+  </section>
+
+  <section id="inventory" class="tab-content">
+    <?php include('inventory.php'); ?>
+  </section>
+</main>
+
+<aside id="login-popup" class="popup hidden">
+  <span class="close-btn" onclick="toggleLoginPopup()">&times;</span>
+  <h3 class="popup-title bright-text cool-font">PokeAccount Login</h3>
+  <form method="POST" action="login.php">
+    <label for="username">Username</label>
+    <input type="text" name="username" required>
+    <label for="password">Password</label>
+    <input type="password" name="password" required>
+    <button type="submit" class="login-button">Login</button>
+
+    <?php if (isset($_SESSION['login_error'])): ?>
+      <p style="color: red; font-size: 0.9rem; margin-top: 10px;">
+        <?= $_SESSION['login_error']; unset($_SESSION['login_error']); ?>
+      </p>
+    <?php endif; ?>
+  </form>
+  <p class="bright-text register-link">Don't have an account? <a href="register.php">Register</a></p>
+</aside>
+
+
+<aside id="cart-panel" class="cart-panel">
+  <button class="close-btn" onclick="toggleCartPanel()">&times;</button>
+  <h3 class="popup-title bright-text cool-font">Your Cart</h3>
+  <div id="cart-items" class="bright-text">No items in cart.</div>
+  <p class="bright-text">Total: <span id="cart-total">$0</span></p>
+  <a href="checkout.php" class="checkout-button" style="display: block; margin-top: 1rem; padding: 10px; background-color: #ffe066; color: #000; text-align: center; border-radius: 8px; font-weight: bold;">Checkout</a>
+</aside>
+
+<div id="disclaimerModal" class="popup">
+  <span class="close-btn" onclick="closeDisclaimer()">&times;</span>
+  <h2>Disclaimer</h2>
+  <p>This website is a fan project and not affiliated with Nintendo, Game Freak, or The Pokémon Company.</p>
+  <button onclick="closeDisclaimer()">I Understand</button>
+</div>
+
+<footer>
+  <a href="about.php">About Us</a> |
+  <a href="contact.php">Contact Us</a> |
+  <a href="faq.php">FAQs</a>
+</footer>
+
+<script>
+
+  function toggleCartPanel() {
+    const panel = document.getElementById('cart-panel');
+    panel.classList.toggle('show');
+  }
+
+  function showTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+    document.getElementById(tabName).classList.add('active');
+  }
+
+  let cart = [];
+
+  function addToCart(name, price) {
+    const existing = cart.find(item => item.name === name);
+    if (existing) {
+      existing.quantity++;
+    } else {
+      cart.push({ name, price, quantity: 1 });
+    }
+    renderCart();
+  }
+
+  function removeFromCart(index) {
+    cart.splice(index, 1);
+    renderCart();
+  }
+
+  function renderCart() {
+    const container = document.getElementById("cart-items");
+    const totalSpan = document.getElementById("cart-total");
+    container.innerHTML = "";
+
+    if (cart.length === 0) {
+      container.innerHTML = "No items in cart.";
+      totalSpan.textContent = "$0";
+      return;
+    }
+
+    let total = 0;
+    cart.forEach((item, i) => {
+      total += item.price * item.quantity;
+        document.querySelector('.cart-badge').textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+      const div = document.createElement("div");
+      div.innerHTML = `
+        <strong>${item.name}</strong> × ${item.quantity} — $${item.price * item.quantity}
+        <button onclick="removeFromCart(${i})" style="margin-left: 10px;">Remove</button>
+      `;
+      container.appendChild(div);
+    });
+
+    totalSpan.textContent = "$" + total.toFixed(2);
+    document.querySelector('.cart-badge').textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+    fetch('update_cart.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cart })
+    });
+  }
+
+  document.addEventListener("click", function (event) {
+    const popup = document.getElementById("login-popup");
+    const loginIcon = document.querySelector(".fa-user");
+
+    if (popup.classList.contains("show") && !popup.contains(event.target) && !loginIcon.contains(event.target)) {
+      popup.classList.remove("show");
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const disclaimer = document.getElementById('disclaimerModal');
+    if (disclaimer) {
+      disclaimer.classList.add('show');
+    }
+  });
+
+  function closeDisclaimer() {
+    const disclaimer = document.getElementById('disclaimerModal');
+    disclaimer.classList.remove('show');
+  }
+</script>
+
+<script>
+  function toggleLoginPopup() {
+    const popup = document.getElementById('login-popup');
+    if (popup.classList.contains('show')) {
+      popup.classList.remove('show');
+      popup.classList.add('hidden');
+    } else {
+      popup.classList.remove('hidden');
+      popup.classList.add('show');
+    }
+  }
+
+  document.addEventListener("click", function (event) {
+    const popup = document.getElementById("login-popup");
+    const loginIcon = document.querySelector(".fa-user");
+
+    if (popup.classList.contains("show") && !popup.contains(event.target) && !loginIcon.contains(event.target)) {
+      popup.classList.remove("show");
+      popup.classList.add("hidden");
+    }
+  });
+</script>
+
+<script>
+  // Example cart array
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.adopt-button').forEach(button => {
+    button.addEventListener('click', () => {
+      const pokemonId = button.dataset.id;
+      const pokemonName = button.dataset.name;
+      const price = parseFloat(button.dataset.price);
+
+      const existing = cart.find(item => item.id === pokemonId);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({ id: pokemonId, name: pokemonName, quantity: 1, price: price });
+      }
+
+      // Update server session
+      fetch('update_cart.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cart })
+      })
+      .then(res => res.json())
+      .then(response => {
+        if (response.status === 'success') {
+          console.log('Cart updated');
+          renderCart();
+
+        }
+      });
+    });
+  });
+});
+
+
+  function updateCartDisplay() {
+    const cartBadge = document.querySelector('.cart-badge');
+    const totalQty = cart.reduce((sum, item) => sum + item.quantity, 0);
+    cartBadge.textContent = totalQty;
+  }
+</script>
+
+
+</body>
+</html>

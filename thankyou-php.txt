@@ -1,0 +1,59 @@
+<?php
+session_start();
+if (!isset($_SESSION['user_id']) || !isset($_SESSION['last_order'])) {
+    header("Location: index.php");
+    exit();
+}
+
+$order = $_SESSION['last_order'];
+unset($_SESSION['last_order']); // Clear after showing
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Thank You - Adoption Summary</title>
+  <link rel="stylesheet" href="pokemon-adoption-center-css.css">
+  <style>
+    body {
+      font-family: 'Press Start 2P', cursive;
+      background: linear-gradient(135deg, #2b2b60, #482b7c);
+      color: #ffe066;
+      text-align: center;
+      padding: 2rem;
+    }
+    .thank-you-box {
+      background: rgba(0, 0, 0, 0.8);
+      padding: 2rem;
+      border-radius: 20px;
+      display: inline-block;
+    }
+    h2 {
+      color: #ffcb05;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      margin-bottom: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="thank-you-box">
+    <h2>🎉 Thank You, <?= htmlspecialchars($order['user']) ?>!</h2>
+    <p>You’ve successfully adopted the following Pokémon:</p>
+
+    <ul>
+      <?php foreach ($order['items'] as $item): ?>
+        <li><?= htmlspecialchars($item['name']) ?> × <?= $item['quantity'] ?> (<?= $item['type'] ?>)</li>
+      <?php endforeach; ?>
+    </ul>
+
+    <p><strong>Total Paid:</strong> $<?= $order['total'] ?></p>
+    <p><strong>Paid via:</strong> <?= htmlspecialchars($order['payment_method']) ?></p>
+  </div>
+</body>
+</html>

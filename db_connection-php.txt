@@ -1,0 +1,24 @@
+<?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+$host = 'localhost';
+$db   = 'adixon1685_PokeAdoptionCenter';
+$user = 'root';
+$pass = 'tvlHdj3g';
+$charset = 'utf8mb4';
+
+$dsn = "mysql:host=$host;dbname=$db;charset=$charset";
+
+$options = [
+    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION, // Throw exceptions on errors
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,       // Return rows as associative arrays
+    PDO::ATTR_EMULATE_PREPARES   => false,                  // Use native prepares if available
+];
+
+try {
+    $pdo = new PDO($dsn, $user, $pass, $options);
+    return $pdo;
+} catch (PDOException $e) {
+    die("Database connection failed: " . $e->getMessage());
+}

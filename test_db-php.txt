@@ -1,0 +1,15 @@
+<?php
+// Enable errors
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+// Include the connection file
+$conn = include('db_connection.php');
+
+// Check if connection object exists and is working
+if ($conn && $conn instanceof mysqli) {
+    echo "✅ Database connection successful!";
+} else {
+    echo "❌ Connection failed.";
+}
+?>

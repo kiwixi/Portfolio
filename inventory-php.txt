@@ -1,0 +1,85 @@
+<?php
+// Include database connection
+$conn = include('db_connection.php');
+
+// Query to get all Pokemon for inventory view
+$sql = "SELECT PokemonID, Name, Type1, Type2, AvailableQuantity, RestockThreshold, Photo, AdoptionFee FROM Pokemon";
+$result = $conn->query($sql);
+
+// Check for query errors
+if (!$result) {
+    die("Query failed: " . $conn->error);
+}
+?>
+
+<div class="inventory-grid">
+    <?php if ($result->num_rows > 0): ?>
+        <?php while ($pokemon = $result->fetch_assoc()): ?>
+            <?php
+            // Determine stock status
+            $quantity = $pokemon['AvailableQuantity'];
+            $threshold = $pokemon['RestockThreshold'];
+            
+            if ($quantity <= 0) {
+                $stockStatus = 'out-of-stock';
+                $statusText = 'Out of Stock';
+            } elseif ($quantity <= $threshold) {
+                $stockStatus = 'low-stock';
+                $statusText = 'Low Stock';
+            } else {
+                $stockStatus = 'in-stock';
+                $statusText = 'In Stock';
+            }
+            
+            // Use a default image if Photo is NULL or empty
+            $imagePath = !empty($pokemon['Photo']) 
+                ? basename($pokemon['Photo']) 
+                : 'default-pokemon.png';
+            ?>
+            
+            <div class="inventory-card">
+                <div class="inventory-image">
+                    <img src="images/<?= htmlspecialchars($imagePath) ?>" 
+                         alt="<?= htmlspecialchars($pokemon['Name']) ?>">
+                </div>
+                
+                <div class="inventory-info">
+                    <h3>
+                        <?= htmlspecialchars($pokemon['Name']) ?>
+                        <span class="price-tag">$<?= number_format($pokemon['AdoptionFee'], 2) ?></span>
+                    </h3>
+                    
+                    <div class="pokemon-types">
+                        <span class="type <?= strtolower($pokemon['Type1']) ?>">
+                            <?= htmlspecialchars($pokemon['Type1']) ?>
+                        </span>
+                        <?php if (!empty($pokemon['Type2'])): ?>
+                            <span class="type <?= strtolower($pokemon['Type2']) ?>">
+                                <?= htmlspecialchars($pokemon['Type2']) ?>
+                            </span>
+                        <?php endif; ?>
+                    </div>
+                    
+                    <div class="inventory-stock">
+                        <span class="stock-quantity"><?= $quantity ?> available</span>
+                        <span class="stock-status <?= $stockStatus ?>"><?= $statusText ?></span>
+                    </div>
+                    
+                    <?php if ($quantity > 0): ?>
+                        <button class="adopt-btn" data-id="<?= $pokemon['PokemonID'] ?>">
+                            <i class="fas fa-heart"></i> Adopt Me
+                        </button>
+                    <?php else: ?>
+                        <button class="adopt-btn" disabled>
+                            <i class="fas fa-heart-broken"></i> Currently Unavailable
+                        </button>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php endwhile; ?>
+    <?php else: ?>
+        <div class="no-results">
+            <p>No inventory data available.</p>
+        </div>
+    <?php endif; ?>
+</div>
